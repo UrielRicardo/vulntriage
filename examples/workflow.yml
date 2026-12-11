@@ -1,0 +1,38 @@
+# Copy to .github/workflows/vulntriage.yml in your repository.
+name: Security triage
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write      # inline review comments + summary comment
+  security-events: write    # upload the annotated SARIF to code scanning
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Semgrep
+        run: |
+          pip install --quiet semgrep
+          semgrep scan --config auto --sarif --output semgrep.sarif --metrics off || true
+
+      - name: AI triage
+        uses: UrielRicardo/vulntriage@v1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          report: semgrep.sarif
+          provider: anthropic        # or: openai (OPENAI_API_KEY), ollama (self-hosted runner), heuristic
+          max-findings: 40
+          fail-on: critical
+
+      # False positives are uploaded as suppressed results, so they don't show up as open alerts.
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: vulntriage.sarif
+          category: semgrep-triaged

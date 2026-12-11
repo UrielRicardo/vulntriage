@@ -1,0 +1,87 @@
+name: vulntriage
+description: AI triage for SARIF findings (Semgrep, CodeQL, Trivy...). Filters false positives and suggests patches on the PR.
+author: Uriel Ricardo
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  report:
+    description: Path to the SARIF 2.1.0 (or Semgrep JSON) report to triage.
+    required: true
+  provider:
+    description: "anthropic | openai | ollama | heuristic"
+    default: anthropic
+  model:
+    description: Model name (defaults to the provider's default).
+    default: ""
+  base-url:
+    description: Base URL for openai/ollama-compatible providers.
+    default: ""
+  repo-path:
+    description: Repository root the report paths are relative to.
+    default: "."
+  max-findings:
+    description: Cost cap. Triage at most N findings, highest scanner severity first.
+    default: "50"
+  min-severity:
+    description: Ignore findings below this scanner severity (info|low|medium|high|critical).
+    default: low
+  fail-on:
+    description: Fail the job when a finding is triaged at or above this priority (critical|high|medium|low). Empty = never.
+    default: ""
+  comment-on-pr:
+    description: Post inline review comments (with suggestion blocks) and a summary comment on the pull request.
+    default: "true"
+  sarif-output:
+    description: Where to write the annotated SARIF (false positives suppressed), e.g. for github/codeql-action/upload-sarif.
+    default: vulntriage.sarif
+  json-output:
+    description: Where to write the JSON results.
+    default: vulntriage.json
+
+outputs:
+  sarif:
+    description: Path of the annotated SARIF file.
+    value: ${{ inputs.sarif-output }}
+  json:
+    description: Path of the JSON results.
+    value: ${{ inputs.json-output }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+
+    - name: Install vulntriage
+      shell: bash
+      run: python -m pip install --quiet "${GITHUB_ACTION_PATH}[anthropic]"
+
+    - name: Triage findings
+      shell: bash
+      # Inputs go through env vars, never interpolated into the script (prevents script injection).
+      env:
+        VT_REPORT: ${{ inputs.report }}
+        VT_PROVIDER: ${{ inputs.provider }}
+        VT_MODEL: ${{ inputs.model }}
+        VT_BASE_URL: ${{ inputs.base-url }}
+        VT_REPO: ${{ inputs.repo-path }}
+        VT_MAX: ${{ inputs.max-findings }}
+        VT_MIN_SEV: ${{ inputs.min-severity }}
+        VT_FAIL_ON: ${{ inputs.fail-on }}
+        VT_COMMENT: ${{ inputs.comment-on-pr }}
+        VT_SARIF: ${{ inputs.sarif-output }}
+        VT_JSON: ${{ inputs.json-output }}
+        VT_EVENT: ${{ github.event_name }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        args=(triage "$VT_REPORT" --repo "$VT_REPO" --provider "$VT_PROVIDER"
+              --max-findings "$VT_MAX" --min-severity "$VT_MIN_SEV"
+              --sarif "$VT_SARIF" --json "$VT_JSON" --cache "$RUNNER_TEMP/vulntriage-cache.json")
+        [ -n "$VT_MODEL" ] && args+=(--model "$VT_MODEL")
+        [ -n "$VT_BASE_URL" ] && args+=(--base-url "$VT_BASE_URL")
+        [ -n "$VT_FAIL_ON" ] && args+=(--fail-on "$VT_FAIL_ON")
+        if [ "$VT_COMMENT" = "true" ] && [ "$VT_EVENT" = "pull_request" ]; then args+=(--github-review); fi
+        vulntriage "${args[@]}"

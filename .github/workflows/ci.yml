@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  # Dogfooding: run a real Semgrep scan on the demo app, then triage it with this repo's own Action.
+  # Uses the offline heuristic provider so it works without secrets (and on PRs from forks).
+  demo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Semgrep scan of examples/demo-app
+        run: |
+          pip install --quiet semgrep
+          cd examples/demo-app
+          semgrep scan --config p/python --config p/secrets --sarif --output ../../semgrep.sarif \
+            --metrics off . || true
+          cd ../..
+          python -c "import json; print(len(json.load(open('semgrep.sarif'))['runs'][0]['results']), 'findings')"
+      - name: Triage with vulntriage
+        uses: ./
+        with:
+          report: semgrep.sarif
+          provider: heuristic
+          repo-path: examples/demo-app
+          comment-on-pr: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vulntriage-demo
+          path: |
+            semgrep.sarif
+            vulntriage.sarif
+            vulntriage.json

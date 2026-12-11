@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulntriage"
+version = "0.1.0"
+description = "AI triage for SAST/SCA findings in CI/CD: reads SARIF, pulls the real code context, and decides with an LLM (structured output) whether each finding is exploitable, then suggests patches on the pull request."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Uriel Ricardo" }]
+keywords = ["sarif", "sast", "security", "triage", "llm", "semgrep", "codeql", "trivy", "github-actions"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=2.19"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "anthropic>=2.19",
+]
+
+[project.scripts]
+vulntriage = "vulntriage.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+extend-exclude = ["examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

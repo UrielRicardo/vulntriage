@@ -1,0 +1,344 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Semgrep OSS",
+          "semanticVersion": "1.99.0",
+          "rules": [
+            {
+              "id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+              "name": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.lang.security.audit.formatted-sql-query.formatted-sql-query"
+              },
+              "fullDescription": {
+                "text": "Detected possible formatted SQL query. Use parameterized queries instead."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-89: SQL Injection",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "name": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.lang.security.audit.subprocess-shell-true.subprocess-shell-true"
+              },
+              "fullDescription": {
+                "text": "Found 'subprocess' function with 'shell=True'. This is dangerous because this call will spawn the command using a shell process."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-78: OS Command Injection",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit",
+              "name": "python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit"
+              },
+              "fullDescription": {
+                "text": "Detected subprocess function without a static string. Audit the use of this call."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-78: OS Command Injection",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "python.flask.security.audit.render-template-string.render-template-string",
+              "name": "python.flask.security.audit.render-template-string.render-template-string",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.flask.security.audit.render-template-string.render-template-string"
+              },
+              "fullDescription": {
+                "text": "Found a template created with string concatenation. This is susceptible to server-side template injection and cross-site scripting."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-96: Static Code Injection",
+                  "CWE-79: Cross-site Scripting",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "python.flask.security.injection.path-traversal-open.path-traversal-send-file",
+              "name": "python.flask.security.injection.path-traversal-open.path-traversal-send-file",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.flask.security.injection.path-traversal-open.path-traversal-send-file"
+              },
+              "fullDescription": {
+                "text": "Found request data in a call to 'send_file'. Validate the path to prevent path traversal."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-22: Path Traversal",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_SECRET_KEY",
+              "name": "python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_SECRET_KEY",
+              "shortDescription": {
+                "text": "Semgrep Finding: python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_SECRET_KEY"
+              },
+              "fullDescription": {
+                "text": "Hardcoded variable `SECRET_KEY` detected. Use environment variables or config files instead."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-489: Active Debug Code",
+                  "CWE-798: Use of Hard-coded Credentials",
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "generic.secrets.security.detected-generic-secret.detected-generic-secret",
+              "name": "generic.secrets.security.detected-generic-secret.detected-generic-secret",
+              "shortDescription": {
+                "text": "Semgrep Finding: generic.secrets.security.detected-generic-secret.detected-generic-secret"
+              },
+              "fullDescription": {
+                "text": "Generic Secret detected"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "precision": "very-high",
+                "tags": [
+                  "CWE-798: Use of Hard-coded Credentials",
+                  "security"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Detected possible formatted SQL query. Use parameterized queries instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 26,
+                  "endLine": 26,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Detected possible formatted SQL query. Use parameterized queries instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 34,
+                  "endLine": 34,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Found 'subprocess' function with 'shell=True'. This is dangerous because this call will spawn the command using a shell process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 42,
+                  "endLine": 42,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Detected subprocess function without a static string. Audit the use of this call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 48,
+                  "endLine": 48,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.flask.security.audit.render-template-string.render-template-string",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Found a template created with string concatenation. This is susceptible to server-side template injection and cross-site scripting."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 55,
+                  "endLine": 55,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.flask.security.injection.path-traversal-open.path-traversal-send-file",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Found request data in a call to 'send_file'. Validate the path to prevent path traversal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 61,
+                  "endLine": 61,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "python.flask.security.audit.hardcoded-config.avoid_hardcoded_config_SECRET_KEY",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Hardcoded variable `SECRET_KEY` detected. Use environment variables or config files instead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14,
+                  "endLine": 14,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "generic.secrets.security.detected-generic-secret.detected-generic-secret",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Generic Secret detected"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/test_app.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3,
+                  "endLine": 3,
+                  "startColumn": 5
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
